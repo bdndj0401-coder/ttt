@@ -1,20 +1,28 @@
-# مشروع متجر إلكتروني (React + API)
+# Instagram Photo → Song & Caption Recommender
 
-واجهة React مع API بسيط باستخدام Express لإظهار كيفية بناء متجر إلكتروني أولي.
+A reliable full-stack app that takes:
+- a **photo** (required)
+- a **description** (optional)
 
-## المتطلبات
+Then returns:
+- **Top 10 ranked songs** for Instagram
+- **one featured song**
+- **caption suggestion**
+- **playable trending segment** per song (start offset + duration)
+
+## Reliability Improvements
+
+- Strict request validation (`photoName`, base64 data URL, supported MIME types, size limit).
+- Safe description sanitization and deterministic ranking (stable tie-breaks).
+- Structured API errors with proper status codes.
+- Frontend guards for type/size validation before upload.
+- Request cancellation support and playback timer cleanup.
+
+## Requirements
 
 - Node.js 18+
 
-## تشغيل الواجهة الأمامية
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-## تشغيل الـ API
+## Run API
 
 ```bash
 cd api
@@ -22,9 +30,49 @@ npm install
 npm run dev
 ```
 
-## المسارات المتاحة
+API runs on `http://localhost:5050`.
 
-- `GET /api/products`
-- `GET /api/cart/summary`
+Endpoint:
 
-يمكنك ربط الواجهة الأمامية بالـ API عبر استدعاء المسار `http://localhost:5050/api/products`.
+- `POST /api/recommendations` (JSON)
+  - `photoName` (required string)
+  - `photoDataUrl` (required base64 image data URL)
+  - `description` (optional string)
+
+Supported image formats:
+- `image/jpeg`
+- `image/png`
+- `image/webp`
+- `image/heic`
+
+Maximum image size: **6 MB**.
+
+## Run Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend runs at `http://localhost:5173` and calls API at `http://localhost:5050`.
+
+Optional override:
+
+```bash
+VITE_API_URL=http://localhost:5050 npm run dev
+```
+
+## Quick API Test (without UI)
+
+```bash
+curl -s -X POST http://localhost:5050/api/recommendations \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "photoName":"sunset.jpg",
+    "photoDataUrl":"data:image/jpeg;base64,ZmFrZQ==",
+    "description":"sunset beach walk with friends"
+  }'
+```
+
+> Note: the example uses fake base64 data just to show payload structure.
